@@ -5,12 +5,10 @@ import wikipediaapi
 import re
 import sys
 
-# --- CONFIGURATION ---
-# Force standard text encoding to prevent emoji crashes on Windows
+# Forcing standard text encoding to prevent emoji crashes on Windows
 if sys.stdout.encoding != 'utf-8':
     sys.stdout.reconfigure(encoding='utf-8')
 
-# --- IMPORTS FOR AI ---
 from tensorflow.keras.applications import MobileNetV2
 from tensorflow.keras.applications.mobilenet_v2 import preprocess_input, decode_predictions
 from tensorflow.keras.preprocessing import image as keras_image
@@ -19,13 +17,12 @@ class ButterflyAI:
     def __init__(self):
         print("[INIT] Loading the AI Brain... (This takes a few seconds)")
         
-        # 1. Setup Wikipedia (The Knowledge Base)
+        
         self.wiki = wikipediaapi.Wikipedia(
             user_agent='ButterflyChat/1.0 (contact: akash@example.com)',
             language='en'
         )
         
-        # 2. Setup Computer Vision (The Eyes)
         self.model = MobileNetV2(weights='imagenet')
         print("[SUCCESS] AI Ready. I can see and talk now.")
 
@@ -34,8 +31,7 @@ class ButterflyAI:
             print(f"[ERROR] Image not found: {image_path}")
             return
 
-        # --- STEP 1: SEE THE IMAGE ---
-        print("\n[👀] Looking at the image...")
+        print("\n Looking at the image...")
         img = keras_image.load_img(image_path, target_size=(224, 224))
         img_array = keras_image.img_to_array(img)
         img_array = np.expand_dims(img_array, axis=0)
@@ -45,7 +41,7 @@ class ButterflyAI:
         predictions = self.model.predict(img_array, verbose=0)
         decoded_preds = decode_predictions(predictions, top=1)[0]
         
-        # Get result
+        # Result
         species_name = decoded_preds[0][1].replace('_', ' ')
         confidence = decoded_preds[0][2] * 100
 
@@ -53,7 +49,6 @@ class ButterflyAI:
         print(f"I am {confidence:.1f}% sure this is a: **{species_name.upper()}**")
         print("-" * 50)
 
-        # --- STEP 2: START THE CHAT ---
         self.start_chat_session(species_name)
 
     def start_chat_session(self, species_name):
@@ -64,7 +59,7 @@ class ButterflyAI:
             print(f"[SORRY] I couldn't find detailed info on '{species_name}' in my library.")
             return
 
-        print(f"\n✅ Ready! I know everything about the {species_name}.")
+        print(f"\n I know everything about the {species_name}.")
         print("You can ask me things like:")
         print(" - 'What does it eat?'")
         print(" - 'Where does it live?'")
@@ -82,7 +77,6 @@ class ButterflyAI:
                 print("Goodbye!")
                 break
 
-            # --- SMART SEARCH LOGIC ---
             found_answer = False
             
             # 1. Check for specific sections based on keywords
@@ -124,11 +118,9 @@ class ButterflyAI:
                     return True
         return False
 
-# --- MAIN EXECUTION ---
 if __name__ == "__main__":
     app = ButterflyAI()
-    
-    # Ensure filename matches your image
+
     image_name = "butterfly.jpg" 
 
     # Quick check for .jpeg vs .jpg confusion
